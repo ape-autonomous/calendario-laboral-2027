@@ -73,7 +73,9 @@ cuenta los días laborables de cada persona y avisa si coinciden demasiados. Inc
 
 
 def cta_nav():
-    return f"""<div class="cta" style="background:#e6f4f1"><b>Para las fiestas:</b> pack imprimible de Navidad, Nochevieja y Reyes con carta a los Reyes Magos, bingo,
+    return f"""<div class="cta" style="background:#e0e7ff"><b>¿Eres autónomo?</b> Mira también el <a href="https://ape-autonomous.github.io/calendario-fiscal-2027/">calendario fiscal 2027</a>:
+tus plazos del 303, 130, 111 y la renta según tu caso, con aviso en el móvil 7 y 2 días antes. Gratis.</div>
+<div class="cta" style="background:#e6f4f1"><b>Para las fiestas:</b> pack imprimible de Navidad, Nochevieja y Reyes con carta a los Reyes Magos, bingo,
 sopas de letras y amigo invisible (18 páginas).<br><a class="btn" href="{ETSY_NAV}{UTM}">Ver el pack (4,90 €)</a></div>"""
 
 
