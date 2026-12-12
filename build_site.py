@@ -54,7 +54,9 @@ table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1p
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0}.mes{background:#fff;border-radius:10px;padding:8px;border:1px solid #d1e7e3}
 .mes h3{margin:0 0 4px;font-size:1rem;color:#0f766e;text-transform:capitalize}.mes table{font-size:.8rem;text-align:center}.mes td,.mes th{padding:3px;text-align:center;border:0}
 .f{background:#fde2e2;color:#b91c1c;font-weight:700;border-radius:6px}.w{color:#9ca3af}.lab{font-size:.75rem;color:#6b7280}
-ul.cc{columns:2;padding-left:18px}footer{max-width:980px;margin:20px auto;padding:16px;font-size:.85rem;color:#6b7280}"""
+ul.cc{columns:2;padding-left:18px}footer{max-width:980px;margin:20px auto;padding:16px;font-size:.85rem;color:#6b7280}
+.print{display:inline-block;margin:8px 0;padding:8px 14px;border:1px solid #0f766e;border-radius:8px;background:#fff;color:#0f766e;font-weight:700;cursor:pointer}
+@media print{.cta,.print,footer a.btn{display:none}body{background:#fff}.mes{break-inside:avoid}}"""
 
 
 def page(title, desc, path, body):
@@ -95,6 +97,10 @@ def mes_html(m, hs):
     return f'<div class="mes"><h3>{MESES[m-1]}</h3><table><tr>{head}</tr>{"".join(rows)}</table>'
 
 
+ALIAS = {"Cataluña": "Catalunya", "País Vasco": "Euskadi", "Comunitat Valenciana": "Comunidad Valenciana",
+         "Illes Balears": "Islas Baleares", "Navarra": "Nafarroa"}
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     urls = [""]
@@ -112,13 +118,16 @@ def build():
         body = f"""<header><h1>Calendario laboral 2027 en {html.escape(c)}</h1>
 <div>Festivos oficiales del BOE · {len(fs)} festivos autonómicos y nacionales · {total} días laborables (sin contar los 2 festivos locales)</div></header><main>
 {cta()}
+<button class="print" onclick="window.print()">Imprimir o guardar en PDF (gratis)</button>
 <h2>Festivos de 2027 en {html.escape(c)}</h2><table><tr><th>Fecha</th><th>Día</th><th>Festivo</th></tr>{filas}</table>
 <ul>{notas}</ul>
 <h2>Calendario 2027 de {html.escape(c)} mes a mes</h2><div class="grid">{meses}</div>
 <p>Días laborables de lunes a viernes en 2027: <b>{total}</b>. Réstale tus 2 festivos locales si caen entre semana.</p>
 {cta_nav()}</main>"""
-        title = f"Calendario laboral 2027 {c}: festivos oficiales y días laborables"
-        desc = f"Festivos de 2027 en {c} según el BOE, calendario mes a mes y {total} días laborables. Gratis, sin registro."
+        al = ALIAS.get(c, "")
+        cn = f"{c} ({al})" if al else c
+        title = f"Calendario laboral 2027 {cn} PDF: festivos del BOE y días laborables"
+        desc = f"Festivos de 2027 en {cn} según el BOE, calendario mes a mes, {total} días laborables y versión para imprimir o guardar en PDF. Gratis, sin registro."
         os.makedirs(os.path.join(OUT, s), exist_ok=True)
         with open(os.path.join(OUT, s, "index.html"), "w", encoding="utf-8") as fh:
             fh.write(page(title, desc, s + "/", body))
@@ -135,7 +144,7 @@ def build():
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page("Calendario laboral 2027 España por comunidades: festivos del BOE",
                       "Festivos oficiales de 2027 de las 17 comunidades autónomas, Ceuta y Melilla según el BOE, con días laborables. Gratis.", "", body))
-    sm = "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-06</lastmod></url>" for u in urls)
+    sm = "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-12</lastmod></url>" for u in urls)
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
