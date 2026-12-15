@@ -118,7 +118,8 @@ def build():
         body = f"""<header><h1>Calendario laboral 2027 en {html.escape(c)}</h1>
 <div>Festivos oficiales del BOE · {len(fs)} festivos autonómicos y nacionales · {total} días laborables (sin contar los 2 festivos locales)</div></header><main>
 {cta()}
-<button class="print" onclick="window.print()">Imprimir o guardar en PDF (gratis)</button>
+<p><a class="print" style="background:#0f766e;color:#fff;text-decoration:none" href="calendario-laboral-2027-{s}.pdf" download>Descargar el calendario en PDF (gratis, 1 página A4)</a>
+<button class="print" onclick="window.print()">Imprimir esta página</button></p>
 <h2>Festivos de 2027 en {html.escape(c)}</h2><table><tr><th>Fecha</th><th>Día</th><th>Festivo</th></tr>{filas}</table>
 <ul>{notas}</ul>
 <h2>Calendario 2027 de {html.escape(c)} mes a mes</h2><div class="grid">{meses}</div>
@@ -126,14 +127,14 @@ def build():
 {cta_nav()}</main>"""
         al = ALIAS.get(c, "")
         cn = f"{c} ({al})" if al else c
-        title = f"Calendario laboral 2027 {cn} PDF: festivos del BOE y días laborables"
-        desc = f"Festivos de 2027 en {cn} según el BOE, calendario mes a mes, {total} días laborables y versión para imprimir o guardar en PDF. Gratis, sin registro."
+        title = f"Calendario laboral 2027 {cn} PDF gratis: festivos y días laborables"
+        desc = f"Festivos de 2027 en {cn} según el BOE, calendario mes a mes, {total} días laborables y PDF de una página para descargar e imprimir. Gratis, sin registro."
         os.makedirs(os.path.join(OUT, s), exist_ok=True)
         with open(os.path.join(OUT, s, "index.html"), "w", encoding="utf-8") as fh:
             fh.write(page(title, desc, s + "/", body))
     nac = [(dt.date(Y, m, d), n) for m, d, n, st in F if len(st) == 19]
     filas = "".join(f"<tr><td>{d.day} de {MESES[d.month-1]}</td><td>{DSEM[d.weekday()]}</td><td>{html.escape(n)}</td></tr>" for d, n in nac)
-    lista = "".join(f'<li><a href="{slug(c)}/">{html.escape(c)}</a></li>' for c in CCAA)
+    lista = "".join(f'<li><a href="{slug(c)}/">{html.escape(c)}</a> · <a href="{slug(c)}/calendario-laboral-2027-{slug(c)}.pdf">PDF</a></li>' for c in CCAA)
     body = f"""<header><h1>Calendario laboral 2027 en España por comunidad autónoma</h1>
 <div>Festivos oficiales del BOE de las 17 comunidades, Ceuta y Melilla · gratis y sin registro</div></header><main>
 <h2>Elige tu comunidad</h2><ul class="cc">{lista}</ul>
@@ -142,9 +143,9 @@ def build():
 <p>Jueves Santo (25 de marzo) es festivo en todas salvo Cataluña y la Comunitat Valenciana. Además, cada comunidad tiene sus propios festivos y cada municipio fija 2 festivos locales.</p>
 {cta_nav()}</main>"""
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(page("Calendario laboral 2027 España por comunidades: festivos del BOE",
+        fh.write(page("Calendario laboral 2027 España en PDF por comunidades: festivos del BOE",
                       "Festivos oficiales de 2027 de las 17 comunidades autónomas, Ceuta y Melilla según el BOE, con días laborables. Gratis.", "", body))
-    sm = "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-12</lastmod></url>" for u in urls)
+    sm = "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-15</lastmod></url>" for u in urls + [f"{u}calendario-laboral-2027-{u[:-1]}.pdf" for u in urls if u])
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
