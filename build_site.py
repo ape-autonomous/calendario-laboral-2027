@@ -47,6 +47,42 @@ def laborables(i):
     return out
 
 
+def puentes(i):
+    """(k días pedidos, primer día libre, último, días a pedir, festivos dentro) con k de 0 a 4."""
+    hs = dict(fest(i))
+    lab, d = [], dt.date(Y - 1, 12, 1)
+    while d <= dt.date(Y + 1, 1, 31):
+        if d.weekday() < 5 and d not in hs:
+            lab.append(d)
+        d += dt.timedelta(days=1)
+    uno = dt.timedelta(days=1)
+    out = []
+    for k, minimo in ((0, 3), (1, 4), (2, 6), (3, 8), (4, 9)):
+        for p in range(len(lab) - k - 1):
+            a, b, pide = lab[p] + uno, lab[p + k + 1] - uno, lab[p + 1:p + 1 + k]
+            dentro = [(x, n) for x, n in sorted(hs.items()) if a <= x <= b and x.weekday() < 5]
+            if (b - a).days + 1 >= minimo and dentro and all(x.year == Y and a < x < b for x in pide):
+                out.append((k, a, b, pide, dentro))
+    return out
+
+
+def corto(d):
+    return f"{d.day} {MESES[d.month-1][:3]}"
+
+
+def tabla_puentes(i):
+    ps = puentes(i)
+    sin = [p for p in ps if p[0] == 0]
+    con = [p for p in ps if p[0] > 0]
+    nom = lambda p: html.escape(", ".join(n for _, n in p[4]))  # noqa: E731
+    n = lambda p: (p[2] - p[1]).days + 1  # noqa: E731
+    f0 = "".join(f"<tr><td>{DSEM[p[1].weekday()]} {corto(p[1])} a {DSEM[p[2].weekday()]} {corto(p[2])}</td><td><b>{n(p)}</b></td><td>{nom(p)}</td></tr>" for p in sin)
+    f1 = "".join(f"<tr><td>{', '.join(DSEM[x.weekday()] + ' ' + corto(x) for x in p[3])}</td><td>{p[0]}</td><td><b>{n(p)}</b> ({corto(p[1])} a {corto(p[2])})</td><td>{nom(p)}</td></tr>" for p in con)
+    return (f"<h3>Fines de semana largos sin pedir ningún día</h3><table><tr><th>Cuándo</th><th>Días libres</th><th>Festivo</th></tr>{f0}</table>"
+            f"<h3>Qué días pedir para tener más fiesta</h3><table><tr><th>Pides</th><th>Días pedidos</th><th>Días libres seguidos</th><th>Festivo</th></tr>{f1}</table>"
+            "<p class='lab'>Cuenta de lunes a viernes, sin los 2 festivos locales. Son opciones sueltas: algunas se solapan. Depende de tu convenio y de que la empresa te lo apruebe.</p>")
+
+
 CSS = """*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:#f6fcfb;line-height:1.5}
 header{background:#0f766e;color:#fff;padding:18px 16px}header a{color:#fde68a}h1{margin:0 0 4px;font-size:1.6rem}main{max-width:980px;margin:0 auto;padding:16px}
 .cta{background:#fde68a;border-radius:14px;padding:14px 16px;margin:16px 0;border:2px solid #0f766e}.cta a.btn{display:inline-block;background:#0f766e;color:#fff;padding:9px 16px;border-radius:10px;text-decoration:none;font-weight:700;margin-top:6px}
@@ -122,13 +158,14 @@ def build():
 <button class="print" onclick="window.print()">Imprimir esta página</button></p>
 <h2>Festivos de 2027 en {html.escape(c)}</h2><table><tr><th>Fecha</th><th>Día</th><th>Festivo</th></tr>{filas}</table>
 <ul>{notas}</ul>
+<h2 id="puentes">Puentes de 2027 en {html.escape(c)}</h2>{tabla_puentes(i)}
 <h2>Calendario 2027 de {html.escape(c)} mes a mes</h2><div class="grid">{meses}</div>
 <p>Días laborables de lunes a viernes en 2027: <b>{total}</b>. Réstale tus 2 festivos locales si caen entre semana.</p>
 {cta_nav()}</main>"""
         al = ALIAS.get(c, "")
         cn = f"{c} ({al})" if al else c
-        title = f"Calendario laboral 2027 {cn} PDF gratis: festivos y días laborables"
-        desc = f"Festivos de 2027 en {cn} según el BOE, calendario mes a mes, {total} días laborables y PDF de una página para descargar e imprimir. Gratis, sin registro."
+        title = f"Calendario laboral 2027 {cn} PDF gratis: festivos y puentes"
+        desc = f"Festivos de 2027 en {cn} según el BOE, puentes y qué días pedir, {total} días laborables y PDF de una página para descargar e imprimir. Gratis, sin registro."
         os.makedirs(os.path.join(OUT, s), exist_ok=True)
         with open(os.path.join(OUT, s, "index.html"), "w", encoding="utf-8") as fh:
             fh.write(page(title, desc, s + "/", body))
@@ -139,13 +176,35 @@ def build():
 <div>Festivos oficiales del BOE de las 17 comunidades, Ceuta y Melilla · gratis y sin registro</div></header><main>
 <h2>Elige tu comunidad</h2><ul class="cc">{lista}</ul>
 {cta()}
+<p><b><a href="puentes-2027/">Puentes de 2027 por comunidad: qué días pedir</a></b></p>
 <h2>Festivos comunes a toda España en 2027</h2><table><tr><th>Fecha</th><th>Día</th><th>Festivo</th></tr>{filas}</table>
 <p>Jueves Santo (25 de marzo) es festivo en todas salvo Cataluña y la Comunitat Valenciana. Además, cada comunidad tiene sus propios festivos y cada municipio fija 2 festivos locales.</p>
 {cta_nav()}</main>"""
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page("Calendario laboral 2027 España en PDF por comunidades: festivos del BOE",
                       "Festivos oficiales de 2027 de las 17 comunidades autónomas, Ceuta y Melilla según el BOE, con días laborables. Gratis.", "", body))
-    sm = "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-15</lastmod></url>" for u in urls + [f"{u}calendario-laboral-2027-{u[:-1]}.pdf" for u in urls if u])
+    filas, mejor = "", []
+    for i, c in enumerate(CCAA):
+        ps = puentes(i)
+        largos = sum(p[0] == 0 for p in ps)
+        un = sum(p[0] == 1 for p in ps)
+        b = max((p for p in ps if p[0]), key=lambda p: ((p[2] - p[1]).days + 1 - p[0], -p[0]))
+        dias = (b[2] - b[1]).days + 1
+        filas += (f'<tr><td><a href="../{slug(c)}/#puentes">{html.escape(c)}</a></td><td>{largos}</td><td>{un}</td>'
+                  f'<td>Pides {b[0]} ({", ".join(corto(x) for x in b[3])}) y libras <b>{dias}</b> seguidos: {corto(b[1])} a {corto(b[2])}</td></tr>')
+    body = f"""<header><h1>Puentes 2027 por comunidad autónoma: qué días pedir</h1>
+<div>Calculado con los festivos oficiales del BOE · gratis y sin registro</div></header><main>
+<p>Elige tu comunidad para ver todos los puentes de 2027 y los días que te conviene pedir.</p>
+<table><tr><th>Comunidad</th><th>Fines de semana largos sin pedir días</th><th>Puentes pidiendo 1 día</th><th>La mejor jugada del año</th></tr>{filas}</table>
+<p class="lab">«Fin de semana largo»: 3 o más días libres seguidos con algún festivo. «Puente pidiendo 1 día»: ese día queda entre días libres y juntas 4 o más. «Mejor jugada»: la que más días libres da por día pedido, con un máximo de 4. No incluye los 2 festivos locales de cada municipio ni el festivo de cada isla en Canarias.
+El permiso depende de tu convenio y de tu empresa.</p>
+{cta()}{cta_nav()}</main>"""
+    os.makedirs(os.path.join(OUT, "puentes-2027"), exist_ok=True)
+    with open(os.path.join(OUT, "puentes-2027", "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(page("Puentes 2027 en España: qué días pedir en tu comunidad",
+                      "Todos los puentes y fines de semana largos de 2027 por comunidad autónoma, con los días que conviene pedir para librar más. Según el BOE. Gratis.",
+                      "puentes-2027/", body))
+    sm = f"<url><loc>{BASE}puentes-2027/</loc><lastmod>2026-12-16</lastmod></url>" + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-16</lastmod></url>" for u in urls + [f"{u}calendario-laboral-2027-{u[:-1]}.pdf" for u in urls if u])
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
