@@ -8,6 +8,7 @@ import html
 import os
 import sys
 import unicodedata
+from urllib.parse import quote
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "producto_calendario_2027"))
 from build_calendario_2027 import CCAA, F, NOTAS  # noqa: E402
@@ -99,6 +100,8 @@ def page(title, desc, path, body):
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{BASE}{path}">
 <style>{CSS}</style></head><body>{body}
+<p style="max-width:980px;margin:0 auto;padding:0 16px"><a class="print" style="text-decoration:none" rel="nofollow" href="https://wa.me/?text={quote(title + " " + BASE + path)}">Compartir por WhatsApp</a></p>
+<p style="max-width:980px;margin:0 auto;padding:0 16px">Más de 2027: <a href="{BASE}puentes-2027/">puentes</a> · <a href="{BASE}semana-santa-2027/">Semana Santa</a> · <a href="{BASE}dias-laborables-2027/">días laborables</a> · <a href="{BASE}festivos-2027-google-calendar/">festivos en tu móvil</a></p>
 <footer>Datos oficiales: <a href="{BOE}">BOE-A-2026-21254</a> (Resolución de 8 de octubre de 2026, BOE del 13/10/2026), revisados el 06/12/2026.
 Los festivos locales los publica cada comunidad o ayuntamiento. Página generada con ayuda de inteligencia artificial a partir del BOE; comprueba siempre tu convenio.
 Herramienta gratuita de OrdenEnCasa · <a href="{BASE}">Todas las comunidades</a></footer></body></html>"""
@@ -204,7 +207,9 @@ El permiso depende de tu convenio y de tu empresa.</p>
         fh.write(page("Puentes 2027 en España: qué días pedir en tu comunidad",
                       "Todos los puentes y fines de semana largos de 2027 por comunidad autónoma, con los días que conviene pedir para librar más. Según el BOE. Gratis.",
                       "puentes-2027/", body))
-    sm = f"<url><loc>{BASE}puentes-2027/</loc><lastmod>2026-12-16</lastmod></url>" + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-16</lastmod></url>" for u in urls + [f"{u}calendario-laboral-2027-{u[:-1]}.pdf" for u in urls if u])
+    import paginas_extra
+    urls_x = paginas_extra.extra()
+    sm = f"<url><loc>{BASE}puentes-2027/</loc><lastmod>2026-12-17</lastmod></url>" + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-17</lastmod></url>" for u in urls + urls_x + [f"{u}calendario-laboral-2027-{u[:-1]}.pdf" for u in urls if u])
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
