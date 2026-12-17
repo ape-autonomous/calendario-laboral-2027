@@ -19,13 +19,13 @@ def nombre(c):
     return f"calendario-laboral-2027-{slug(c)}.pdf"
 
 
-def pdf(i, c):
+def pdf(i, c, locales=False):
     fs = fest(i); hs = dict(fs); lab = laborables(i)
     k = canvas.Canvas(os.path.join(OUT, slug(c), nombre(c)), pagesize=A4, invariant=1)
     k.setTitle(f"Calendario laboral 2027 {c}"); k.setAuthor("OrdenEnCasa"); k.setSubject("Festivos oficiales del BOE (BOE-A-2026-21254)")
     k.setFillColor(VERDE); k.rect(0, H - 64, W, 64, stroke=0, fill=1)
     k.setFillColor(white); k.setFont("B", 19); k.drawString(30, H - 32, f"Calendario laboral 2027 · {c}")
-    k.setFont("R", 9.5); k.drawString(30, H - 50, f"Festivos del BOE de 13/10/2026 · {sum(lab)} días laborables de lunes a viernes, sin restar los 2 festivos locales")
+    k.setFont("R", 9.5); k.drawString(30, H - 50, f"Festivos del BOE de 13/10/2026 · {sum(lab)} días laborables de lunes a viernes, {'con los 2 festivos locales incluidos' if locales else 'sin restar los 2 festivos locales'}")
     cw, ch, cell = (W - 60) / 3, 126, 22.5
     for m in range(1, 13):
         x, y = 30 + ((m - 1) % 3) * cw, H - 88 - ((m - 1) // 3) * ch
@@ -58,14 +58,14 @@ def pdf(i, c):
     k.setFillColor(GRIS); k.setFont("R", 8.5)
     if c == "Canarias":
         k.drawString(30, y, "Falta añadir el festivo propio de cada isla."); y -= 13
-    k.drawString(30, y, "Mis 2 festivos locales:  ______________________     ______________________")
+    k.drawString(30, y, "Los festivos locales son los de la ciudad. En otro municipio pueden ser distintos." if locales else "Mis 2 festivos locales:  ______________________     ______________________")
     k.setFillColor(HexColor("#fde68a")); k.roundRect(30, 50, W - 60, 40, 8, stroke=0, fill=1)
     k.setFillColor(TXT); k.setFont("B", 10); k.drawString(42, 74, "¿Organizas las vacaciones de un equipo? Planificador en Excel y Google Sheets")
     k.setFillColor(VERDE); k.setFont("R", 9); k.drawString(42, 59, "Avisa si coinciden demasiadas personas. Pulsa aquí para verlo en Etsy (OrdenEnCasa)")
     k.linkURL(ETSY_CAL + "?utm_source=pdf_calendario&utm_medium=referral", (30, 50, W - 30, 90))
     k.setFillColor(GRIS); k.setFont("R", 7.5)
     k.drawString(30, 34, "Hecho con ayuda de IA a partir del BOE-A-2026-21254. Comprueba siempre tu convenio.")
-    k.drawRightString(W - 30, 34, "Más comunidades: " + BASE[8:-1]); k.linkURL(BASE, (W / 2, 28, W - 30, 44))
+    k.drawRightString(W - 30, 34, "Más calendarios: " + BASE[8:-1]); k.linkURL(BASE, (W / 2, 28, W - 30, 44))
     k.showPage(); k.save()
     return y
 

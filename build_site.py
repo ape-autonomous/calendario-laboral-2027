@@ -101,7 +101,7 @@ def page(title, desc, path, body):
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{BASE}{path}">
 <style>{CSS}</style></head><body>{body}
 <p style="max-width:980px;margin:0 auto;padding:0 16px"><a class="print" style="text-decoration:none" rel="nofollow" href="https://wa.me/?text={quote(title + " " + BASE + path)}">Compartir por WhatsApp</a></p>
-<p style="max-width:980px;margin:0 auto;padding:0 16px">Más de 2027: <a href="{BASE}puentes-2027/">puentes</a> · <a href="{BASE}semana-santa-2027/">Semana Santa</a> · <a href="{BASE}dias-laborables-2027/">días laborables</a> · <a href="{BASE}festivos-2027-google-calendar/">festivos en tu móvil</a></p>
+<p style="max-width:980px;margin:0 auto;padding:0 16px">Más de 2027: <a href="{BASE}puentes-2027/">puentes</a> · <a href="{BASE}semana-santa-2027/">Semana Santa</a> · <a href="{BASE}dias-laborables-2027/">días laborables</a> · <a href="{BASE}festivos-2027-google-calendar/">festivos en tu móvil</a> · Ciudades: <a href="{BASE}madrid-capital/">Madrid</a>, <a href="{BASE}barcelona/">Barcelona</a>, <a href="{BASE}valencia/">Valencia</a>, <a href="{BASE}zaragoza/">Zaragoza</a>, <a href="{BASE}malaga/">Málaga</a></p>
 <footer>Datos oficiales: <a href="{BOE}">BOE-A-2026-21254</a> (Resolución de 8 de octubre de 2026, BOE del 13/10/2026), revisados el 06/12/2026.
 Los festivos locales los publica cada comunidad o ayuntamiento. Página generada con ayuda de inteligencia artificial a partir del BOE; comprueba siempre tu convenio.
 Herramienta gratuita de OrdenEnCasa · <a href="{BASE}">Todas las comunidades</a></footer></body></html>"""
@@ -172,12 +172,14 @@ def build():
         os.makedirs(os.path.join(OUT, s), exist_ok=True)
         with open(os.path.join(OUT, s, "index.html"), "w", encoding="utf-8") as fh:
             fh.write(page(title, desc, s + "/", body))
+    import ciudades
     nac = [(dt.date(Y, m, d), n) for m, d, n, st in F if len(st) == 19]
     filas = "".join(f"<tr><td>{d.day} de {MESES[d.month-1]}</td><td>{DSEM[d.weekday()]}</td><td>{html.escape(n)}</td></tr>" for d, n in nac)
     lista = "".join(f'<li><a href="{slug(c)}/">{html.escape(c)}</a> · <a href="{slug(c)}/calendario-laboral-2027-{slug(c)}.pdf">PDF</a></li>' for c in CCAA)
     body = f"""<header><h1>Calendario laboral 2027 en España por comunidad autónoma</h1>
 <div>Festivos oficiales del BOE de las 17 comunidades, Ceuta y Melilla · gratis y sin registro</div></header><main>
 <h2>Elige tu comunidad</h2><ul class="cc">{lista}</ul>
+<p><b>Por ciudad, con los festivos locales:</b> {ciudades.enlaces()}</p>
 {cta()}
 <p><b><a href="puentes-2027/">Puentes de 2027 por comunidad: qué días pedir</a></b></p>
 <h2>Festivos comunes a toda España en 2027</h2><table><tr><th>Fecha</th><th>Día</th><th>Festivo</th></tr>{filas}</table>
@@ -209,6 +211,7 @@ El permiso depende de tu convenio y de tu empresa.</p>
                       "puentes-2027/", body))
     import paginas_extra
     urls_x = paginas_extra.extra()
+    urls += ciudades.ciudades()
     sm = f"<url><loc>{BASE}puentes-2027/</loc><lastmod>2026-12-17</lastmod></url>" + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-17</lastmod></url>" for u in urls + urls_x + [f"{u}calendario-laboral-2027-{u[:-1]}.pdf" for u in urls if u])
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
